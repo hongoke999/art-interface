@@ -21,7 +21,7 @@ A web-based interface for the `shapes-decoder` project, allowing users to input 
 
 ---
 
-## ** Draft UI Wireframe**
+## **Draft UI Wireframe**
 
 📌 **Goal:** Sketch out how the web interface should look.
 
