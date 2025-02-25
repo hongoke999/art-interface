@@ -1,10 +1,61 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 )
+
+// Request structure for decoding input
+type DecodeRequest struct {
+	EncodedText string `json:"encoded_text"`
+}
+
+// Response structure for decoding output 
+type DecodeResponse struct {
+	DecodedText string `json:"decoded_text"`
+	Error 			string `json:"error,omitempty"`
+}
+
+// Handler for the decoder endpoint 
+func decoderHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, `{"error": "Invalid request method"}`, http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Read the request body
+	body, err := io.ReadAll(r.Body) 
+	if err != nil {
+		http.Error(w, `{"error": "Failed to read request body"}`, http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	// Parse JSON request 
+	var req DecodeRequest
+	err = json.Unmarshal(body, &req)
+	if err != nil || req.EncodedText == "" {
+		http.Error(w, `{"error": "Invalid request format"}`, http.StatusBadRequest)
+		return
+	}
+
+	// Process the encoded text using the decoder (placeholder function)
+	decodedText := decodeArt(req.EncodedText)
+
+	// Send response 
+	resp := DecodeResponse{DecodedText: decodedText}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusAccepted)
+	json.NewEncoder(w).Encode(resp)
+}
+
+func decodeArt(encoded string) string {
+	// Placeholder Logic (replce this with actual shapes-decoder logic)
+	return "Decoded Art for: " + encoded
+}
 
 // Handler for the home page
 func homeHandler(w http.ResponseWriter, r *http.Request) {
@@ -20,6 +71,7 @@ func main() {
 
 	// Define HTTP routes 
 	http.HandleFunc("/", homeHandler) // Serve index.html
+	http.HandleFunc("/decoder", decoderHandler) // Add deocder route
 
 	// Start the server on port 8080
 	port := ":8080"
