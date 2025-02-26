@@ -7,6 +7,8 @@ import (
 	"log"
 	"net/http"
 
+	// "strings"
+
 	"gitea.koodsisu.fi/chakahongoke/art-interface.git/core"
 )
 
@@ -45,22 +47,34 @@ func decoderHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Process the encoded text using the decoder (placeholder function)
-	decodedText := decodeArt(req.EncodedText)
+	decodedText, error := decodeArt(req.EncodedText)
+
+	// Send response 
+	// resp := DecodeResponse{DecodedText: decodedText}
+	// w.Header().Set("Content-Type", "application/json")
+	// w.WriteHeader(http.StatusAccepted)
+	// json.NewEncoder(w).Encode(resp)
 
 	// Send response 
 	resp := DecodeResponse{DecodedText: decodedText}
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusAccepted)
+	
+	if error != nil {
+		w.WriteHeader(http.StatusBadRequest)
+	} else {
+		w.WriteHeader(http.StatusAccepted)
+	}
 	json.NewEncoder(w).Encode(resp)
 }
 
-func decodeArt(encoded string) string {
+func decodeArt(encoded string) (string, error) {
 	// Placeholder Logic (replce this with actual shapes-decoder logic)
 	decoded, err := core.Decode(encoded)
 	if err != nil {
-		fmt.Println(err)
+		// return fmt.Sprintf("%s", err)
+		return "", err
 	}
-	return decoded
+	return decoded, nil
 }
 
 // Handler for the home page

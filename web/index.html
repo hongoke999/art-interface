@@ -15,12 +15,15 @@
         <label for="encodedText">Enter Encoded Text:</label>
         <textarea id="encodedText" name="encodedText"></textarea>
         <button type="submit">Generate Art</button>
+        <button type="button" id="clearButton">Clear</button>
       </form>
 
       <!-- Display Area -->
-      <div id="output">
+      <div id="output" class="hidden">
         <h2>Decoded Art:</h2>
-        <pre id="decodedArt"></pre>
+        <div class="output-container">
+          <pre id="decodedArt"></pre>
+        </div>
       </div>
 
       <!-- Status Message -->

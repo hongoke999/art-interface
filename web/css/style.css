@@ -53,3 +53,19 @@ button:hover {
   margin-top: 10px;
   color: red;
 }
+
+.hidden {
+  display: none;
+}
+
+.output-container {
+  background: #222;
+  color: #0f0;
+  font-family: 'Courier New', monospace;
+  padding: 10px;
+  border-radius: 5px;
+  margin-top: 15px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  max-height: 300px;
+}
