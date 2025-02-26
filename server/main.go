@@ -6,6 +6,8 @@ import (
 	"io"
 	"log"
 	"net/http"
+
+	"gitea.koodsisu.fi/chakahongoke/art-interface.git/core"
 )
 
 // Request structure for decoding input
@@ -54,7 +56,11 @@ func decoderHandler(w http.ResponseWriter, r *http.Request) {
 
 func decodeArt(encoded string) string {
 	// Placeholder Logic (replce this with actual shapes-decoder logic)
-	return "Decoded Art for: " + encoded
+	decoded, err := core.Decode(encoded)
+	if err != nil {
+		fmt.Println(err)
+	}
+	return decoded
 }
 
 // Handler for the home page
@@ -78,3 +84,9 @@ func main() {
 	fmt.Println("Server running at http://localhost" + port)
 	log.Fatal(http.ListenAndServe(port, nil))
 }
+
+
+
+
+
+

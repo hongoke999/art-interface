@@ -15,7 +15,7 @@ body {
 }
 
 textarea {
-  width: 100%;
+  width: 96.5%;
   height: 100px;
   margin: 10px 0;
   padding: 10px;
@@ -43,6 +43,9 @@ button:hover {
   padding: 10px;
   border-radius: 5px;
   white-space: pre-wrap;
+  text-align: left;
+  font-size: 0.8em;
+  line-height: 0.9rem;
   font-family: monospace;
 }
 
