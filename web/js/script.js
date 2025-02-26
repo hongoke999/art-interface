@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (response.status === 202) {
         const data = await response.json();
+        console.log(response);
         output.textContent = data.decoded_text;
         outputDiv.classList.remove('hidden'); // Show output
         statusMessage.textContent = 'Success!';

@@ -52,6 +52,9 @@ button:hover {
 #statusMessage {
   margin-top: 10px;
   color: red;
+  font-weight: bold;
+  padding: 5px;
+  margin-top: 10px;
 }
 
 .hidden {
@@ -67,5 +70,6 @@ button:hover {
   margin-top: 15px;
   white-space: pre-wrap;
   overflow-x: auto;
-  max-height: 300px;
+  max-height: 400px;
+  overflow-y: auto;
 }
