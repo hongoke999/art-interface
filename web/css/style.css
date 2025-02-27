@@ -1,3 +1,19 @@
+@media (max-width: 600px) {
+  .container {
+    width: 90%;
+    padding: 15px;
+  }
+
+  input[type='text'] {
+    font-size: 14px;
+  }
+
+  button {
+    font-size: 14px;
+    padding: 10px;
+  }
+}
+
 body {
   font-family: Arial, sans-serif;
   background-color: #f4f4f4;
@@ -24,7 +40,7 @@ textarea {
 }
 
 button {
-  background-color: #007bff;
+  background-color: #008cba;
   color: white;
   padding: 10px 15px;
   border: none;
@@ -34,12 +50,12 @@ button {
 }
 
 button:hover {
-  background-color: #0056b3;
+  background-color: #005f73;
 }
 
 #output {
-  margin-top: 20px;
-  background: #eee;
+  margin-top: 15px;
+  background: #f9f9f9;
   padding: 10px;
   border-radius: 5px;
   white-space: pre-wrap;
@@ -47,11 +63,13 @@ button:hover {
   font-size: 0.8em;
   line-height: 0.9rem;
   font-family: monospace;
+  font-weight: bold;
+  border: 1px solid #ddd;
 }
 
 #statusMessage {
   margin-top: 10px;
-  color: red;
+  font-size: 14px;
   font-weight: bold;
   padding: 5px;
   margin-top: 10px;
@@ -82,28 +100,21 @@ form {
   margin: auto;
 }
 
-button {
-  background-color: #008cba;
-  color: white;
-  border: none;
-  padding: 10px;
-  cursor: pointer;
+.success {
+  color: green;
 }
 
-button:hover {
-  background-color: #005f73;
-}
-
-#output {
-  font-weight: bold;
-  margin-top: 15px;
-  padding: 10px;
-  border: 1px solid #ddd;
-  background: #f9f9f9;
-}
-
-#statusMessage {
-  margin-top: 10px;
+.error {
   color: red;
-  font-weight: bold;
+}
+
+.loading {
+  color: orange;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.5;
+  }
 }

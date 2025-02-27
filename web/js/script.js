@@ -24,12 +24,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!encodedText) {
       statusMessage.textContent = 'Error: Input cannot be empty!';
-      statusMessage.style.color = 'red';
+      statusMessage.className = 'error';
       return;
     }
 
     statusMessage.textContent = 'Processing...';
-    statusMessage.style.color = 'blue';
+    statusMessage.className = 'loading';
 
     const Body =
       endpoint === '/decoder'
@@ -54,14 +54,14 @@ document.addEventListener('DOMContentLoaded', function () {
           operation === 'decode' ? data.decoded_text : data.result;
         outputDiv.classList.remove('hidden'); // Show output
         statusMessage.textContent = 'Success!';
-        statusMessage.style.color = 'green';
+        statusMessage.className = 'success';
       } else {
-        statusMessage.textContent = 'Error: Invalid input!';
-        statusMessage.style.color = 'red';
+        statusMessage.textContent = `Error: ${'Invalid input!' || data.error}`;
+        statusMessage.className = 'error';
       }
     } catch (error) {
       statusMessage.textContent = 'Error: Could not connect to server.';
-      statusMessage.style.color = 'red';
+      statusMessage.className = 'error';
     }
   });
 
