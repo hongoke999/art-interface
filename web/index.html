@@ -14,13 +14,19 @@
       <form id="decodeForm">
         <label for="encodedText">Enter Encoded Text:</label>
         <textarea id="encodedText" name="encodedText"></textarea>
-        <button type="submit">Generate Art</button>
+        <button type="submit">Generate</button>
         <button type="button" id="clearButton">Clear</button>
+        <label>
+          <input type="radio" name="operation" value="decode" checked /> Decode
+        </label>
+        <label>
+          <input type="radio" name="operation" value="encode" /> Encode
+        </label>
       </form>
 
       <!-- Display Area -->
       <div id="output" class="hidden">
-        <h2>Decoded Art:</h2>
+        <h2 id="output-header"></h2>
         <div class="output-container">
           <pre id="decodedArt"></pre>
         </div>

@@ -7,8 +7,6 @@ import (
 	"log"
 	"net/http"
 
-	// "strings"
-
 	"gitea.koodsisu.fi/chakahongoke/art-interface.git/core"
 )
 
@@ -21,6 +19,44 @@ type DecodeRequest struct {
 type DecodeResponse struct {
 	DecodedText string `json:"decoded_text"`
 	Error 			string `json:"error,omitempty"`
+}
+
+// Request structure
+type Request struct {
+	Input string `json:"input"`
+}
+
+// Response structure
+type Response struct {
+	Result string `json:"result"`
+	Error  string `json:"error,omitempty"`
+}
+
+// Handler for encoding endpoint
+func encodeHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var req Request
+	err := json.NewDecoder(r.Body).Decode(&req)
+	if err != nil || req.Input == "" {
+		http.Error(w, "Invalid input", http.StatusBadRequest)
+		return
+	}
+
+	encodedOutput := encodeArt(req.Input)
+
+	response := Response{Result: encodedOutput}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(response)
+}
+
+func encodeArt(input string) string {
+	// Encoding logic here
+	encoded:= core.Encode(input)
+	return encoded
 }
 
 // Handler for the decoder endpoint 
@@ -83,6 +119,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, "web/index.html")
 }
 
+
 // Start the server
 func main() {
 	// Serve static files (CSS, JS)
@@ -91,7 +128,8 @@ func main() {
 
 	// Define HTTP routes 
 	http.HandleFunc("/", homeHandler) // Serve index.html
-	http.HandleFunc("/decoder", decoderHandler) // Add deocder route
+	http.HandleFunc("/decoder", decoderHandler) // Add decoder route
+	http.HandleFunc("/encoder", encodeHandler) // Add encoder route
 
 	// Start the server on port 8080
 	port := ":8080"

@@ -73,3 +73,37 @@ button:hover {
   max-height: 400px;
   overflow-y: auto;
 }
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+  margin: auto;
+}
+
+button {
+  background-color: #008cba;
+  color: white;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #005f73;
+}
+
+#output {
+  font-weight: bold;
+  margin-top: 15px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  background: #f9f9f9;
+}
+
+#statusMessage {
+  margin-top: 10px;
+  color: red;
+  font-weight: bold;
+}

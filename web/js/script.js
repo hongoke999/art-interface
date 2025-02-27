@@ -4,11 +4,18 @@ document.addEventListener('DOMContentLoaded', function () {
   const outputDiv = document.getElementById('output');
   const output = document.getElementById('decodedArt');
   const statusMessage = document.getElementById('statusMessage');
+  const outputHeader = document.getElementById('output-header');
+  const formLabel = document.querySelector('#decodeForm > label');
 
   form.addEventListener('submit', async function (event) {
     event.preventDefault(); // Prevent default form submission
 
     const encodedText = document.getElementById('encodedText').value;
+
+    const operation = document.querySelector(
+      'input[name="operation"]:checked'
+    ).value;
+    const endpoint = operation === 'encode' ? '/encoder' : '/decoder';
 
     // Clear previous messages
     statusMessage.textContent = '';
@@ -24,27 +31,30 @@ document.addEventListener('DOMContentLoaded', function () {
     statusMessage.textContent = 'Processing...';
     statusMessage.style.color = 'blue';
 
+    const Body =
+      endpoint === '/decoder'
+        ? JSON.stringify({ encoded_text: encodedText })
+        : JSON.stringify({ input: encodedText });
+
     try {
-      const response = await fetch('/decoder', {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ encoded_text: encodedText }),
+        body: Body,
       });
 
-      if (response.status === 202) {
+      if (response.ok) {
         const data = await response.json();
         console.log(response);
-        output.textContent = data.decoded_text;
+        formLabel.textContent =
+          operation === 'decode' ? 'Enter Encoded Text' : 'Enter Decoded Text:';
+        outputHeader.textContent =
+          operation === 'decode' ? 'Decoded Art:' : 'Encoded Art:';
+        output.textContent =
+          operation === 'decode' ? data.decoded_text : data.result;
         outputDiv.classList.remove('hidden'); // Show output
         statusMessage.textContent = 'Success!';
         statusMessage.style.color = 'green';
-        // if (
-        //   output.textContent.includes('error:') ||
-        //   output.textContent.includes('invalid format: []')
-        // ) {
-        //   statusMessage.textContent = 'Malformed input!';
-        //   statusMessage.style.color = 'red';
-        // }
       } else {
         statusMessage.textContent = 'Error: Invalid input!';
         statusMessage.style.color = 'red';
