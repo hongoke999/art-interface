@@ -3,9 +3,9 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
+	"time"
 
 	"gitea.koodsisu.fi/chakahongoke/art-interface.git/core"
 )
@@ -35,28 +35,37 @@ type Response struct {
 // Handler for encoding endpoint
 func encodeHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		http.Error(w, `{"error": "Invalid request method"}`, http.StatusMethodNotAllowed)
 		return
 	}
 
 	var req Request
 	err := json.NewDecoder(r.Body).Decode(&req)
 	if err != nil || req.Input == "" {
-		http.Error(w, "Invalid input", http.StatusBadRequest)
+		http.Error(w, `{"error": "Invalid input: ensure the request is a valid JSON with 'input' field"}`, http.StatusBadRequest)
 		return
 	}
 
-	encodedOutput := encodeArt(req.Input)
+	encodedOutput, err := encodeArt(req.Input)
+	if err != nil {
+		log.Println("Encoding error:", err)
+		http.Error(w, fmt.Sprintf(`{"error": "%s"}`, err.Error()), http.StatusInternalServerError)
+		return
+	}
 
 	response := Response{Result: encodedOutput}
 	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(response)
 }
 
-func encodeArt(input string) string {
+func encodeArt(input string) (string, error) {
 	// Encoding logic here
-	encoded:= core.Encode(input)
-	return encoded
+	encoded, err := core.Encode(input)
+	if err != nil {
+		return "", fmt.Errorf("encoding failed: %w", err)
+	}
+	return encoded, nil
 }
 
 // Handler for the decoder endpoint 
@@ -66,77 +75,86 @@ func decoderHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Read the request body
-	body, err := io.ReadAll(r.Body) 
-	if err != nil {
-		http.Error(w, `{"error": "Failed to read request body"}`, http.StatusBadRequest)
-		return
-	}
-	defer r.Body.Close()
-
-	// Parse JSON request 
 	var req DecodeRequest
-	err = json.Unmarshal(body, &req)
+	err := json.NewDecoder(r.Body).Decode(&req)
 	if err != nil || req.EncodedText == "" {
-		http.Error(w, `{"error": "Invalid request format"}`, http.StatusBadRequest)
+		http.Error(w, `{"error": "Invalid request format or empty input"}`, http.StatusBadRequest)
 		return
 	}
 
-	// Process the encoded text using the decoder (placeholder function)
-	decodedText, error := decodeArt(req.EncodedText)
+	decodedText, err := decodeArt(req.EncodedText)
+	if err != nil {
+		log.Println("Decoding error:", err)
+		http.Error(w, fmt.Sprintf(`{"error": "%s"}`, err.Error()), http.StatusInternalServerError)
+		return
+	}
 
-	// Send response 
-	// resp := DecodeResponse{DecodedText: decodedText}
-	// w.Header().Set("Content-Type", "application/json")
-	// w.WriteHeader(http.StatusAccepted)
-	// json.NewEncoder(w).Encode(resp)
-
-	// Send response 
 	resp := DecodeResponse{DecodedText: decodedText}
 	w.Header().Set("Content-Type", "application/json")
-	
-	if error != nil {
-		w.WriteHeader(http.StatusBadRequest)
-	} else {
-		w.WriteHeader(http.StatusAccepted)
-	}
+	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(resp)
 }
 
 func decodeArt(encoded string) (string, error) {
-	// Placeholder Logic (replce this with actual shapes-decoder logic)
 	decoded, err := core.Decode(encoded)
 	if err != nil {
-		// return fmt.Sprintf("%s", err)
-		return "", err
+		return "", fmt.Errorf("decoding failed: %w", err)
 	}
 	return decoded, nil
 }
 
+// Middleware to log requests
+func loggingMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		log.Printf("[%s] %s %s", r.Method, r.URL.Path, time.Since(start))
+		next.ServeHTTP(w, r)
+	})
+}
+
 // Handler for the home page
 func homeHandler(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path != "/" { // Ensure only "/" is allowed
+		notFoundHandler(w, r)
+		return
+	}
 	// Serve the HTML file
 	http.ServeFile(w, r, "web/index.html")
 }
 
+// Custom 404 handler
+func notFoundHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusNotFound)
+	json.NewEncoder(w).Encode(map[string]string{"error": "404 - Page Not Found"})
+}
 
 // Start the server
 func main() {
-	// Serve static files (CSS, JS)
-	fs := http.FileServer(http.Dir("web"))
-	http.Handle("/web/", http.StripPrefix("/web/", fs))
+	// Create a new ServeMux (router)
+	mux := http.NewServeMux()
 
-	// Define HTTP routes 
-	http.HandleFunc("/", homeHandler) // Serve index.html
-	http.HandleFunc("/decoder", decoderHandler) // Add decoder route
-	http.HandleFunc("/encoder", encodeHandler) // Add encoder route
+	// Serve static files (CSS, JS, images)
+	fs := http.FileServer(http.Dir("web")) // "web" is the folder containing CSS/JS
+	mux.Handle("/web/", http.StripPrefix("/web/", fs))
 
-	// Start the server on port 8080
-	port := ":8080"
-	fmt.Println("Server running at http://localhost" + port)
-	log.Fatal(http.ListenAndServe(port, nil))
+	// Define routes
+	mux.HandleFunc("/", homeHandler)
+	mux.HandleFunc("/decoder", decoderHandler)
+	mux.HandleFunc("/encoder", encodeHandler)
+	
+	// Configure the HTTP server with timeouts
+	server := &http.Server{
+		Addr:         ":8080",
+		Handler:      loggingMiddleware(mux), // Attach logging middleware
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  15 * time.Second,
+	}
+
+	log.Println("Server running at http://localhost:8080")
+	log.Fatal(server.ListenAndServe())
 }
-
 
 
 

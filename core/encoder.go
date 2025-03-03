@@ -6,7 +6,7 @@ import (
 )
 
 // Function to encode repeated patterns with a maximum pattern length of 2
-func Encode(input string) string {
+func Encode(input string) (string, error) {
 	var result []string
 	n := len(input)
 
@@ -44,7 +44,7 @@ func Encode(input string) string {
 			i++
 		}
 	}
-	return strings.Join(result, "")
+	return strings.Join(result, ""), nil
 }
 
 
