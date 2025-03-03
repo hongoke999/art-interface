@@ -126,7 +126,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 func notFoundHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusNotFound)
-	errorMsg := fmt.Sprintf("404 - %s path does not exist.", r.URL.Path)
+	errorMsg := fmt.Sprintf("404 - %s endpoint does not exist.", r.URL.Path)
 	json.NewEncoder(w).Encode(map[string]string{"error": errorMsg})
 }
 
