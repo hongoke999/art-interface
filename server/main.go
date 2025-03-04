@@ -115,7 +115,7 @@ func loggingMiddleware(next http.Handler) http.Handler {
 // Handler for the home page
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" { // Ensure only "/" is allowed
-		notFoundHandler(w, r)
+		notFoundHandler(w)
 		return
 	}
 	// Serve the HTML file
@@ -123,11 +123,10 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // Custom 404 handler
-func notFoundHandler(w http.ResponseWriter, r *http.Request) {
+func notFoundHandler(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusNotFound)
-	errorMsg := fmt.Sprintf("404 - %s endpoint does not exist.", r.URL.Path)
-	json.NewEncoder(w).Encode(map[string]string{"error": errorMsg})
+	json.NewEncoder(w).Encode(map[string]string{"error": "404 - Page Not Found"})
 }
 
 // Start the server
