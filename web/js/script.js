@@ -5,13 +5,12 @@ document.addEventListener('DOMContentLoaded', function () {
   const output = document.getElementById('decodedArt');
   const statusMessage = document.getElementById('statusMessage');
   const outputHeader = document.getElementById('output-header');
-  const formLabel = document.querySelector('#decodeForm > label');
+  const submitButton = form.querySelector('button[type="submit"]');
 
   form.addEventListener('submit', async function (event) {
     event.preventDefault(); // Prevent default form submission
 
     const encodedText = document.getElementById('encodedText').value;
-
     const operation = document.querySelector(
       'input[name="operation"]:checked'
     ).value;
@@ -28,13 +27,19 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
+    // Show loading state
+    submitButton.innerHTML = '<span class="spinner"></span> Processing...';
+    submitButton.disabled = true;
     statusMessage.textContent = 'Processing...';
     statusMessage.className = 'loading';
 
-    const Body =
-      endpoint === '/decoder'
-        ? JSON.stringify({ encoded_text: encodedText })
-        : JSON.stringify({ input: encodedText });
+    const Body = JSON.stringify(
+      operation === 'decode'
+        ? { encoded_text: encodedText }
+        : { input: encodedText }
+    );
+
+    const startTime = Date.now(); // Capture request start time
 
     try {
       const response = await fetch(endpoint, {
@@ -43,25 +48,40 @@ document.addEventListener('DOMContentLoaded', function () {
         body: Body,
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        console.log(response);
-        formLabel.textContent =
-          operation === 'decode' ? 'Enter Encoded Text' : 'Enter Decoded Text:';
-        outputHeader.textContent =
-          operation === 'decode' ? 'Decoded Art:' : 'Encoded Art:';
-        output.textContent =
-          operation === 'decode' ? data.decoded_text : data.result;
-        outputDiv.classList.remove('hidden'); // Show output
-        statusMessage.textContent = 'Success!';
-        statusMessage.className = 'success';
-      } else {
-        statusMessage.textContent = `Error: ${'Invalid input!' || data.error}`;
-        statusMessage.className = 'error';
-      }
+      const endTime = Date.now(); // Capture response time
+      const elapsedTime = endTime - startTime;
+      const minDelay = 500; // Set minimum delay for spinner visibility
+
+      setTimeout(async () => {
+        if (response.ok) {
+          const data = await response.json();
+          outputHeader.textContent =
+            operation === 'decode' ? 'Decoded Art:' : 'Encoded Art:';
+          output.textContent =
+            operation === 'decode' ? data.decoded_text : data.result;
+
+          // Show and animate the output smoothly
+          outputDiv.classList.remove('hidden');
+          outputDiv.classList.add('fade-in');
+
+          statusMessage.textContent = 'Success!';
+          statusMessage.className = 'success';
+        } else {
+          statusMessage.textContent = 'Error: Invalid input!';
+          statusMessage.className = 'error';
+        }
+
+        // Reset button state
+        submitButton.innerHTML = 'Generate';
+        submitButton.disabled = false;
+      }, Math.max(0, minDelay - elapsedTime)); // Ensure at least 500ms delay
     } catch (error) {
       statusMessage.textContent = 'Error: Could not connect to server.';
       statusMessage.className = 'error';
+
+      // Reset button state
+      submitButton.innerHTML = 'Generate';
+      submitButton.disabled = false;
     }
   });
 

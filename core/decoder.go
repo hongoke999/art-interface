@@ -13,6 +13,11 @@ func Decode(input string) (string, error) {
 	
 	// Regular expression to find patterns like "[5 #]"
 	re := regexp.MustCompile(`\[(\d+) (.*?)\]`)  
+
+		// If input already follows the encoded format, return it as is
+	if !re.MatchString(input) {
+		return "", fmt.Errorf("input appears to be already decoded or partially decoded")
+	}
 	
 	// Split input into lines for processing
 	lines := strings.Split(input, "\n")

@@ -129,6 +129,15 @@ func notFoundHandler(w http.ResponseWriter) {
 	json.NewEncoder(w).Encode(map[string]string{"error": "404 - Page Not Found"})
 }
 
+// Middleware Chaining Function
+func chainMiddleware(handler http.Handler, middlewares ...func(http.Handler) http.Handler) http.Handler {
+	for i := len(middlewares) - 1; i >= 0; i-- { // Apply middlewares in reverse order
+		handler = middlewares[i](handler)
+	}
+	return handler
+}
+
+
 // Start the server
 func main() {
 	// Create a new ServeMux (router)
@@ -142,11 +151,17 @@ func main() {
 	mux.HandleFunc("/", homeHandler)
 	mux.HandleFunc("/decoder", decoderHandler)
 	mux.HandleFunc("/encoder", encodeHandler)
+
+	// Apply multiple middlewares dynamically
+	middlewareStack := chainMiddleware(
+		mux,
+		loggingMiddleware,
+	)
 	
 	// Configure the HTTP server with timeouts
 	server := &http.Server{
 		Addr:         ":8080",
-		Handler:      loggingMiddleware(mux), // Attach logging middleware
+		Handler:      middlewareStack, 
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  15 * time.Second,
