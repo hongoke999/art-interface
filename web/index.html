@@ -3,38 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Art Interface</title>
+    <title>{{.Title}}</title>
     <link rel="stylesheet" href="/web/css/style.css" />
   </head>
   <body>
     <div class="container">
-      <h1>Text-Based Art Generator</h1>
+      <h1>{{.Heading}}</h1>
 
-      <!-- Input Form -->
-      <form id="decodeForm">
-        <label for="encodedText">Enter Encoded Text:</label>
-        <textarea id="encodedText" name="encodedText"></textarea>
-        <button type="submit">Generate</button>
-        <button type="button" id="clearButton">Clear</button>
-        <label>
-          <input type="radio" name="operation" value="decode" checked /> Decode
-        </label>
-        <label>
-          <input type="radio" name="operation" value="encode" /> Encode
-        </label>
-      </form>
+    <!-- Input Form -->
+    <form id="decodeForm" method="POST">
+      <label for="encodedText">Enter Encoded Text:</label>
+      <textarea id="encodedText" name="encodedText"></textarea>
+      <button type="submit">Generate</button>
+      <button type="button" id="clearButton">Clear</button>
 
-      <!-- Display Area -->
-      <div id="output" class="hidden">
-        <h2 id="output-header"></h2>
-        <div class="output-container">
-          <pre id="decodedArt"></pre>
-        </div>
+      <label>
+        <input type="radio" name="operation" value="decode" checked /> Decode
+      </label>
+      <label>
+        <input type="radio" name="operation" value="encode" /> Encode
+      </label>
+    </form>
+
+    <!-- Display Area -->
+    <div id="output" class="{{if .DecodedArt}}visible{{else}}hidden{{end}}">
+      <h2 id="output-header">{{.OutputHeader}}</h2>
+      <div class="output-container">
+        <pre id="decodedArt">{{.DecodedArt}}</pre>
       </div>
-
-      <!-- Status Message -->
-      <p id="statusMessage"></p>
     </div>
+
+    <p id="statusMessage">{{.StatusMessage}}</p>
 
     <script src="/web/js/script.js"></script>
   </body>

@@ -3,12 +3,22 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"log"
 	"net/http"
 	"time"
 
 	"gitea.koodsisu.fi/chakahongoke/art-interface.git/core"
 )
+
+// TemplateData holds dynamic content for the template
+type TemplateData struct {
+	Title        string
+	Heading      string
+	OutputHeader string
+	DecodedArt   string
+	StatusMessage string
+}
 
 // Request structure for decoding input
 type DecodeRequest struct {
@@ -32,6 +42,9 @@ type Response struct {
 	Error  string `json:"error,omitempty"`
 }
 
+// Load and parse templates
+var tmpl = template.Must(template.ParseFiles("web/index.html")) // Declare the template
+
 // Handler for encoding endpoint
 func encodeHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -39,24 +52,40 @@ func encodeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req Request
-	err := json.NewDecoder(r.Body).Decode(&req)
-	if err != nil || req.Input == "" {
-		http.Error(w, `{"error": "Invalid input: ensure the request is a valid JSON with 'input' field"}`, http.StatusBadRequest)
+	// Parse form data
+	err := r.ParseForm()
+	if err != nil {
+		http.Error(w, "Failed to parse form data", http.StatusBadRequest)
 		return
 	}
 
-	encodedOutput, err := encodeArt(req.Input)
+	// Get input from form
+	decodedText := r.FormValue("encodedText")
+	if decodedText == "" {
+		http.Error(w, "Input text is required", http.StatusBadRequest)
+		return
+	}
+
+	encodedOutput, err := encodeArt(decodedText)
 	if err != nil {
 		log.Println("Encoding error:", err)
 		http.Error(w, fmt.Sprintf(`{"error": "%s"}`, err.Error()), http.StatusInternalServerError)
 		return
 	}
 
-	response := Response{Result: encodedOutput}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(response)
+	// Also render the template with updated output
+	data := TemplateData{
+		Title:        "Art Interface",
+		Heading:      "Text-Based Art Generator",
+		OutputHeader: "Encoded Art",
+		DecodedArt:   encodedOutput,
+		StatusMessage: "Encoding successful!",
+	}
+
+	err = tmpl.Execute(w, data)
+	if err != nil {
+		http.Error(w, "Error rendering template", http.StatusInternalServerError)
+	}
 }
 
 func encodeArt(input string) (string, error) {
@@ -68,31 +97,48 @@ func encodeArt(input string) (string, error) {
 	return encoded, nil
 }
 
-// Handler for the decoder endpoint 
 func decoderHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, `{"error": "Invalid request method"}`, http.StatusMethodNotAllowed)
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
 		return
 	}
 
-	var req DecodeRequest
-	err := json.NewDecoder(r.Body).Decode(&req)
-	if err != nil || req.EncodedText == "" {
-		http.Error(w, `{"error": "Invalid request format or empty input"}`, http.StatusBadRequest)
+	// Parse form data
+	err := r.ParseForm()
+	if err != nil {
+		http.Error(w, "Failed to parse form data", http.StatusBadRequest)
 		return
 	}
 
-	decodedText, err := decodeArt(req.EncodedText)
+	// Get input from form
+	encodedText := r.FormValue("encodedText")
+	if encodedText == "" {
+		http.Error(w, "Input text is required", http.StatusBadRequest)
+		return
+	}
+
+	// Process the input
+	decodedText, err := decodeArt(encodedText)
 	if err != nil {
 		log.Println("Decoding error:", err)
-		http.Error(w, fmt.Sprintf(`{"error": "%s"}`, err.Error()), http.StatusInternalServerError)
+		http.Error(w, fmt.Sprintf("Decoding error: %s", err.Error()), http.StatusInternalServerError)
 		return
 	}
 
-	resp := DecodeResponse{DecodedText: decodedText}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(resp)
+	// Render the updated template with the output
+	data := TemplateData{
+		Title:        "Art Interface",
+		Heading:      "Text-Based Art Generator",
+		OutputHeader: "Decoded Art",
+		DecodedArt:   decodedText,
+		StatusMessage: "Decoding successful!",
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	err = tmpl.Execute(w, data)
+	if err != nil {
+		http.Error(w, "Error rendering template", http.StatusInternalServerError)
+	}
 }
 
 func decodeArt(encoded string) (string, error) {
@@ -119,7 +165,23 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Serve the HTML file
-	http.ServeFile(w, r, "web/index.html")
+	// http.ServeFile(w, r, "web/index.html")
+
+	// Example dynamic data (can be modified as needed)
+	data := TemplateData{
+		Title:        "Art Interface",
+		Heading:      "Text-Based Art Generator",
+		OutputHeader: "Generated Art",
+		DecodedArt:   "",
+		StatusMessage: "",
+	}
+
+	// Execute the template
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	err := tmpl.Execute(w, data)
+	if err != nil {
+		http.Error(w, "Error rendering template", http.StatusInternalServerError)
+	}
 }
 
 // Custom 404 handler
@@ -170,8 +232,3 @@ func main() {
 	log.Println("Server running at http://localhost:8080")
 	log.Fatal(server.ListenAndServe())
 }
-
-
-
-
-
