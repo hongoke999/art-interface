@@ -164,8 +164,6 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		notFoundHandler(w)
 		return
 	}
-	// Serve the HTML file
-	// http.ServeFile(w, r, "web/index.html")
 
 	// Example dynamic data (can be modified as needed)
 	data := TemplateData{
