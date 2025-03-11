@@ -41,6 +41,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Clear the status message
     statusMessage.textContent = '';
+
+    // Change URL to homepage
+    window.location.href = '/'; // Redirect to the homepage
   });
 
   updateFormAction(); // Set initial action
